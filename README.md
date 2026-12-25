@@ -20,7 +20,7 @@ The planner follows your bank through the plan. It shows what you can sell after
 - Gear, potions, familiars and Astrology bonuses are not detected. Enter them as extra XP or speed.
 - Combat, Farming, Township, Agility and Summoning need you to enter your XP per hour.
 - Inventory does not track random drops such as gems and bird nests, so leave a few slots free.
-- Saves with Into the Abyss skill trees are not supported.
+- Saves from all three expansions load, but expansion content (new actions, levels above 99, the Abyssal Realm) is not planned.
 
 ## Notice
 
