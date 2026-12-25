@@ -16,11 +16,12 @@ The planner follows your bank through the plan. It shows what you can sell after
 
 ## Limits
 
-- Rates are averages for the full base game in Standard mode, with levels capped at 99.
+- Rates are averages for the full base game in Standard mode, with levels capped at 99. Atlas of Discovery actions are added when your save has that expansion.
+- Atlas trees and fish count once your save shows you discovered the Ritual Site and Fisherman's Enclave. Recipes that need Archaeology finds or monster drops count only while your bank has them.
 - Gear, potions, familiars and Astrology bonuses are not detected. Enter them as extra XP or speed.
-- Combat, Farming, Township, Agility and Summoning need you to enter your XP per hour.
+- Combat, Farming, Township, Agility, Summoning, Cartography and Archaeology need you to enter your XP per hour.
 - Inventory does not track random drops such as gems and bird nests, so leave a few slots free.
-- Saves from all three expansions load, but expansion content (new actions, levels above 99, the Abyssal Realm) is not planned.
+- Saves from all three expansions load, but levels above 99, the Abyssal Realm and actions from the other two expansions are not planned.
 
 ## Notice
 
