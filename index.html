@@ -259,7 +259,7 @@ async function readSave(text){
   for(let i=u32();i--;)u16();
   for(let t=u32();t--;)for(let i=u32();i--;){const k=N[u16()];S.bank[k]=u32()}
   const known=new Set([...Object.keys(DEF.skills),'Corruption','Harvesting','Archaeology','Cartography']);let sec,end;
-  for(let o=p;o<b.length-20&&!sec;o++){const n=v.getUint32(o);if(n<15||n>30)continue;let q=o+4,r=[];for(let i=0;i<n;i++){if(q+14>b.length)break;const k=N[v.getUint16(q)],l=v.getUint32(q+2);if(!known.has(k)||q+6+l>b.length)break;r.push([k,q+6,l]);q+=6+l}if(r.length===n){sec=r;end=q}}
+  for(let o=p;o<b.length-20&&!sec;o++){const n=v.getUint32(o);if(n<15||n>30)continue;let q=o+4,r=[];for(let i=0;i<n;i++){if(q+14>b.length)break;const k=N[v.getUint16(q)],l=v.getUint32(q+2);if(!known.has(k)||l<9||q+6+l>b.length)break;r.push([k,q+6,l]);q+=6+l}if(r.length===n&&['Attack','Woodcutting'].every(k=>r.some(x=>x[0]===k))){sec=r;end=q}} // other lists of skills, such as level counts, come before the real one
   if(!sec)throw Error('The skill data was not found. The save may be from a newer game version.');
   for(const[k,o]of sec){p=o;const e=S.skills[k]={xp:f64()};if(!DEF.skills[k]?.m)continue;p++;for(let i=u32();i--;){u16();for(let j=u32();j--;)p+=3}p+=4;for(let i=u32();i--;){p+=2;const c=u32();p+=3*c+1}p+=10;e.m={};for(let i=u32();i--;){const a=N[u16()];e.m[a]=f64()}e.pool=0;for(let i=u32();i--;){const r=N[u16()],x=f64();if(r==='Melvor')e.pool=x}}
   // Places found on the Cartography map: a list of 7-byte records (ID, found, travel, moves, order)
