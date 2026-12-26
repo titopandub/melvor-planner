@@ -12,9 +12,13 @@ Your save is read in your browser and kept there. It is not sent anywhere. Load 
 
 **More than one character:** choose **Add character** and paste the other save. Each character keeps its own save, goals, bank slots and sell choices, and each browser tab stays on the character you picked. Hours per day is shared.
 
+**Not sure where to start?** Choose **Suggest a plan**. It uses a fixed set of early and mid-game goals, leaves out the ones your character has reached, and picks the quickest of three orders. It does not try every possible order.
+
 ## Inventory
 
 The planner follows your bank through the plan. It shows what you can sell after each goal without running short, the GP that brings in, and how many bank slots you need. Food, runes, gear and items for skills the planner does not cover are kept unless you tick **Sell**.
+
+**Hours the game runs per day** means all the time your character is working, including offline progress, which the game caps at 24 hours each time you come back. It only changes the finish dates.
 
 ## Limits
 

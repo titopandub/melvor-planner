@@ -24,7 +24,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mute)}
 <header><div><h1 id="nm"></h1><div class="m" id="sub"></div></div><div class="row" style="margin:0"><label>Character<select id="chr"></select></label><button id="addc">Add character</button><button id="delc">Remove character</button><button id="imp">Load your save</button></div></header>
 
 <section><h2>Your plan</h2><p class="m s">Goals run in order. Each one starts with the levels, bank and GP left by the one before.</p>
-<div class="row"><label>Hours the game runs per day<input id="hpd" type="number" min="1" max="24" value="24"></label><button id="reset">Load starter plan</button></div>
+<div class="row"><label>Hours the game runs per day<input id="hpd" type="number" min="1" max="24" value="24"></label><button id="reset">Suggest a plan</button><span class="m s" id="sgm" role="status"></span></div>
 <ol id="plan"></ol><div class="facts" id="ptot"></div></section>
 
 <section><h2>Inventory along the way</h2><p class="m s">What you can sell after each goal without the plan running short. Items for other skills, food, runes and gear are kept unless you say otherwise.</p>
@@ -307,7 +307,7 @@ function fillActs(){const sk=$('sk').value,L=SL(S0,sk),old=$('act').value;$('act
 function drawPlan(){const S=base(),h=Math.min(24,Math.max(1,+$('hpd').value||24));let tot=0;const trace=[];$('plan').innerHTML=plan.map((g,i)=>{S.low={};const R=run(S,g,g.opt);tot+=R.total;trace.push({bank:{...S.bank},low:S.low,used:R.used||{},made:R.made||{},gp:S.gp,own:new Set(S.own)});const d=new Date(Date.now()+tot/h*24);
   return`<li class="g"><div><div class="t">${i+1}. ${esc(title(g))}</div>${g.why?`<div class="m s">${esc(g.why)}</div>`:''}<details style="margin-top:4px"><summary class="s">Steps and materials</summary>${detail(R,g,S)}</details>${R.stuck?`<div class="note s">${esc(R.stuck)}.</div>`:''}</div><div class="r"><div class="t">${R.total?hrs(R.total):R.stuck?'Blocked':'Done'}</div><div class="m s">by ${d.toLocaleDateString('en',{month:'short',day:'numeric'})}</div></div><div><button data-u="${i}" aria-label="Move up" ${i?'':'disabled'}>Up</button> <button data-x="${i}" aria-label="Remove goal">Remove</button></div></li>`}).join('')||'<li class="m">No goals yet. Add one from the calculator.</li>';
   drawInv(trace);
-  if(!plan.length){$('plan').innerHTML='<li class="m" style="list-style:none">No goals yet. Add one from the calculator below, or load the starter plan.</li>';$('ptot').innerHTML='';return}
+  if(!plan.length){$('plan').innerHTML='<li class="m" style="list-style:none">No goals yet. Add one from the calculator below, or choose Suggest a plan.</li>';$('ptot').innerHTML='';return}
   $('ptot').innerHTML=`<span><b>${hrs(tot)}</b> in total</span><span>${(tot/36e5/h).toFixed(1)} days at ${h} h per day</span><span>${num(S.gp)} GP left</span>`}
 let open1=false;
 const mySlots=()=>mine.get('slots')||(S0.bought===undefined?null:20+S0.bought);
@@ -329,7 +329,7 @@ const DLC={melvorTotH:'Throne of the Herald',melvorAoD:'Atlas of Discovery',melv
   return`. Expansions found: ${d.join(', ')}. Hours cover ${ao?'base game and Atlas of Discovery actions':'base game content'} up to level 99.`+(ao&&!S0.poi?' Load your save again so the planner can see which places you have discovered.':miss.length?` Not discovered yet, so left out: ${miss.map(k=>`${PLACE[k]} (${what[k]})`).join(', ')}. Cartography opens ${miss.length>1?'them':'it'}.`:'')};
 const label=c=>store.get(key('save',c))?.name||`Character ${chars().indexOf(c)+1}`;
 function picker(){const c=chars(),n=c.map(label);$('chr').innerHTML=c.map((id,i)=>`<option value="${esc(id)}">${esc(n[i])}${n.indexOf(n[i])!==n.lastIndexOf(n[i])?` (${i+1})`:''}</option>`).join('');$('chr').value=cur;$('delc').style.display=c.length>1?'':'none'}
-function pick(c){cur=c;tab.set(c);store.set('last',c);read();all()}
+function pick(c){cur=c;$('sgm').textContent='';tab.set(c);store.set('last',c);read();all()}
 function all(){picker();document.title=S0.name?`${S0.name} - Melvor planner`:'Melvor planner';const ao=S0.ns?.includes(AOD);$('items').innerHTML=Object.keys(PROD).filter(k=>ao||PROD[k].some(([,a])=>!a.e)).sort().map(k=>`<option value="${esc(nice(k))}">`).join('');const t=Object.keys(S0.skills).reduce((s,k)=>s+SL(S0,k),0);$('nm').textContent=S0.name?`${S0.name}'s Melvor plan`:'Melvor planner';$('sub').textContent=S0===DEF?'No save loaded. Hours are for a brand new character until you load yours.':`${num(S0.gp)} GP, total level ${t}${dlc()}`;$('msk').innerHTML=Object.keys(S0.skills).filter(k=>!G.skills[k]).map(k=>`<option>${k}</option>`).join('');fillActs();calc();drawPlan();drawAll();manual()}
 $('sk').innerHTML=CALC.map(k=>`<option>${k}</option>`).join('');$('hpd').value=store.get('hpd')||24;
 $('inv').onchange=e=>{const k=e.target.dataset.i;if(!k)return;over={...over,[k]:e.target.checked};mine.set('sell',over);drawPlan();document.querySelector(`[data-i="${CSS.escape(k)}"]`)?.focus()};
@@ -337,7 +337,22 @@ $('slots').oninput=()=>{mine.set('slots',Math.floor(+$('slots').value)||null);dr
 for(const i of['to','item','gather','buyTools','bonfire','xp','speed'])$(i).addEventListener('input',calc);
 $('act').onchange=calc;$('sk').onchange=()=>{fillActs();calc()};$('type').onchange=()=>{$('to').value=$('type').value==='gp'?1000000:$('type').value==='item'?1000:$('type').value==='mastery'?99:70;fillActs();calc()};
 $('hpd').oninput=()=>{store.set('hpd',+$('hpd').value);drawPlan()};for(const i of['msk','mto','mrate'])$(i).addEventListener('input',manual);
-const save=()=>{mine.set('plan',plan);drawPlan()};$('add').onclick=()=>{const g=goal();if(g){plan=[...plan,g];save()}};$('reset').onclick=()=>{if(plan.length&&!confirm('Replace your current plan with the starter plan?'))return;plan=STARTER;save()};
+const save=()=>{$('sgm').textContent='';mine.set('plan',plan);drawPlan()};$('add').onclick=()=>{const g=goal();if(g){plan=[...plan,g];save()}};
+// Suggested plan: drops goals this character has reached, then keeps the quickest of a few orders. Gathering first lets later goals use better materials.
+const FIRST=['Astrology','Woodcutting','Fishing','Firemaking','Cooking','Thieving','Crafting','Smithing','Runecrafting'],DRAGON=['Dragon_Axe','Dragon_Fishing_Rod'];
+function suggest(){const reached=g=>g.type==='level'&&SL(S0,g.sk)>=g.to,at=STARTER.findIndex(g=>g.type==='gp'),head=STARTER.slice(0,at).filter(g=>!reached(g)),tail=STARTER.slice(at).filter(g=>!reached(g));
+  const by=o=>[...head].sort((a,b)=>o.indexOf(a.sk)-o.indexOf(b.sk));let best=null;
+  for(const o of[by(FIRST),by(['Thieving',...FIRST.filter(k=>k!=='Thieving')]),head]){const S=base(),out=[];let t=0;
+    for(let g of[...o,...tail]){
+      if(g.type==='gp'){const want=DRAGON.filter(k=>!S.own.has(k)),to=Math.ceil((want.length*2e6-S.gp)/1e5)*1e5;if(to<=0)continue;g={...g,to,why:`Toward the ${want.map(nice).join(' and ')}, 2M each.`}}
+      else if(g.to===80&&g.sk!=='Smithing'&&S.own.has(g.sk==='Fishing'?DRAGON[1]:DRAGON[0]))g={...g,why:''};
+      const R=run(S,g,g.opt);if(!R.total&&!R.stuck)continue; // reached on the way
+      t+=R.total+(R.stuck?1e10:0);out.push(g)}
+    if(!best||t<best.t-36e4)best={t,out}}
+  return{plan:best.out,skip:STARTER.filter(reached)}}
+$('reset').onclick=()=>{if(plan.length&&!confirm('Replace your current plan with a suggested one?'))return;const b=$('reset');b.disabled=true;$('sgm').textContent='Comparing a few orders...';
+  setTimeout(()=>{const r=suggest(),had=r.skip.length?` Left out because you have reached them: ${r.skip.map(title).join(', ')}.`:'';b.disabled=false;
+    if(r.plan.length){plan=r.plan;save()}$('sgm').textContent=r.plan.length?`Quickest of the orders compared.${had}`:'You have already reached every goal in the suggested plan. Add your own from the calculator.'},30)};
 $('plan').onclick=e=>{const{u,x}=e.target.dataset;if(x!==undefined)plan=plan.filter((_,i)=>i!=x);else if(u!==undefined){plan=[...plan];plan.splice(u-1,0,plan.splice(+u,1)[0])}else return;save()};
 $('all').onclick=e=>{const{k,n}=e.target.dataset;if(!k)return;$('type').value='level';$('sk').value=k;$('act').value='';$('to').value=n;fillActs();calc();$('type').scrollIntoView({block:'center'});$('to').focus()};
 let adding=false;const ask=a=>{adding=a;$('dt').textContent=a?'Add a character':'Load your save';$('load').textContent=a?'Add character':'Load save';$('orig').style.display=a?'none':'';$('err').textContent='';$('dlg').showModal()};
