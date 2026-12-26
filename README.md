@@ -10,6 +10,8 @@ A single-page calculator for Melvor Idle. It estimates how many hours a goal tak
 
 Your save is read in your browser and kept there. It is not sent anywhere. Load it once on each device.
 
+**More than one character:** choose **Add character** and paste the other save. Each character keeps its own save, goals, bank slots and sell choices, and each browser tab stays on the character you picked. Hours per day is shared.
+
 ## Inventory
 
 The planner follows your bank through the plan. It shows what you can sell after each goal without running short, the GP that brings in, and how many bank slots you need. Food, runes, gear and items for skills the planner does not cover are kept unless you tick **Sell**.
